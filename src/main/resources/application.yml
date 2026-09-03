@@ -1,0 +1,38 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: adreco
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6380}   # docker compose의 redis (host 6380). 로컬 Redis를 쓰려면 6379
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
+      properties:
+        spring.json.add.type.headers: false
+    consumer:
+      group-id: adreco-aggregator
+      auto-offset-reset: earliest
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.springframework.kafka.support.serializer.JsonDeserializer
+      properties:
+        spring.json.value.default.type: com.example.adreco.domain.AdEvent
+        spring.json.trusted.packages: "com.example.adreco.domain"
+
+adreco:
+  topic:
+    ad-events: ad-events
+  weight:
+    impression: 1
+    click: 5
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
